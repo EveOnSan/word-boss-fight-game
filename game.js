@@ -52,15 +52,18 @@ $('levels').onclick = e => { const b = e.target.closest('button'); if (b) { pick
 drawLevel();
 
 const HERO = (k, atk) => `assets/${k}${atk ? '-atk' + (atk > 1 ? atk : '') : ''}3d.webp`; // ภาพเรนเดอร์จาก art3d/
-const ICON = k => `assets/${k}.${k === 'food' || k === 'jobs' ? 'svg' : 'png'}`;
+const ICON = k => `assets/${k}.${['food', 'jobs', 'computer', 'free'].includes(k) ? 'svg' : 'png'}`;
 $('cats').innerHTML = Object.entries(CATEGORIES).map(([k, c]) =>
   `<button class="cat" role="radio" aria-checked="false" data-k="${k}"><img src="${ICON(k)}" alt=""><b>${c.en}</b><span>${c.th}</span></button>`).join('');
 $('classes').innerHTML = Object.entries(CLASSES).map(([k, c]) =>
   `<button class="hero" role="radio" aria-checked="false" data-k="${k}" style="--a:${c.c[0]};--b:${c.c[1]};--t:${c.c[2]}"><span class="inner"><span class="face"><img src="${HERO(k)}" alt=""><b>${c.en}</b><span class="th">${c.th}</span></span><span class="face rear" aria-hidden="true"><b>${c.en}</b><span class="st">พลังชีวิต<strong>${c.hp}</strong></span><span class="st">${c.stat}<strong>${c.boost}</strong>${c.when}</span></span></span></button>`).join('');
+/* พจนานุกรมของ Free Mode ไฟล์ใหญ่ จึงโหลดตอนเลือกหมวดนี้เท่านั้น โหลดไม่ได้ก็ยังเล่นด้วยคำที่มีคำแปลได้ */
+let freeLoad = null;
+const loadFree = () => freeLoad ??= new Promise(done => { const s = document.createElement('script'); s.src = 'free-words.js'; s.onload = () => { unpackFree(FREE_PACKED); done(); }; s.onerror = () => { freeLoad = null; done(); }; document.head.append(s); });
 function chooser(box, field, next) {
   $(box).onclick = e => {
     const b = e.target.closest('[data-k]'); if (!b) return;
-    pick[field] = b.dataset.k; $(next).disabled = false; SFX.key();
+    pick[field] = b.dataset.k; if (pick.cat === 'free') loadFree(); $(next).disabled = false; SFX.key();
     for (const x of $(box).children) x.setAttribute('aria-checked', x === b);
   };
 }
@@ -79,7 +82,7 @@ $('tierTable').innerHTML = `<table><thead><tr><th>ระดับ</th><th>ตั
 
 $('toCategory').onclick = () => show('category');
 $('toClass').onclick = () => show('class');
-$('toFight').onclick = $('again').onclick = () => startFight();
+$('toFight').onclick = $('again').onclick = async () => { if (pick.cat === 'free') await loadFree(); startFight(); };
 $('newCat').onclick = () => show('category');
 document.addEventListener('click', e => {
   const go = e.target.closest('[data-go]'); if (go) show(go.dataset.go);
@@ -200,11 +203,11 @@ async function submit() {
   const text = G.input.trim();
   if (!text) return reject('พิมพ์คำก่อนกด ENTER');
   const w = findWord(G.cat, text);
-  if (!w) { G.wrong++; reject(isNear(G.cat, text) ? 'เกือบถูกแล้ว! ลองเช็กตัวสะกดอีกที' : `ไม่พบ “${text}” ในหมวด${CATEGORIES[G.cat].th}`); G.input = isNear(G.cat, text) ? text : ''; drawInput(); return; }
+  if (!w) { G.wrong++; reject(isNear(G.cat, text) ? 'เกือบถูกแล้ว! ลองเช็กตัวสะกดอีกที' : `ไม่พบ “${text}” ใน${G.cat === 'free' ? 'พจนานุกรม' : 'หมวด' + CATEGORIES[G.cat].th}`); G.input = isNear(G.cat, text) ? text : ''; drawInput(); return; }
   if (G.used.has(w.key)) { reject(`ใช้คำว่า “${w.word}” ไปแล้ว`); G.input = ''; drawInput(); return; }
   const g = G, t = tierOf(w.len), { dmg, boosted } = playerDamage(g.cls, w.len, g.L.time - g.left, g.hp / g.C.hp);
   g.used.add(w.key); g.words.push({ ...w, dmg, tier: t.name }); g.input = '';
-  setPhase('anim'); $('wordbox').className = 'wordbox ok'; $('msg').textContent = `${w.word} = ${w.th}`;
+  setPhase('anim'); $('wordbox').className = 'wordbox ok'; $('msg').textContent = w.th ? `${w.word} = ${w.th}` : w.word;
   const poses = COMBO[g.C.combo || g.live ? t.hits : 1], hits = splitDamage(dmg, poses.length), n = poses.length;
   if (g.live) heroRig.play('atk', n); else { anim($('heroImg'), g.C.combo ? 'cmb' : 'atk'); $('heroImg').src = HERO(g.cls, poses[0]); }
   fx(`<div class="fly" style="--c:${t.color}">${[...w.key].map(c => `<b>${c}</b>`).join('')}</div>`, 560);
@@ -257,7 +260,7 @@ const STAR = on => `<svg viewBox="0 0 24 24"><path d="m12 2.4 2.9 6 6.6.9-4.8 4.
 const sayBtn = w => canSay ? `<button class="say" data-say="${esc(w)}" aria-label="ฟังเสียง ${esc(w)}"><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="#0086c5" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h3l5-4v14l-5-4H2z" fill="#0086c5"/><path d="M14 7a4 4 0 0 1 0 6M17 4a8 8 0 0 1 0 12"/></svg></button>` : '';
 function wordTable(list, cls) {
   return `<table class="${cls}"><thead><tr><th>คำศัพท์</th><th>คำแปล</th><th class="num">พลัง</th><th></th></tr></thead><tbody>${list.map(w =>
-    `<tr><td>${esc(w.word)}</td><td>${esc(w.th)}</td><td class="num">${w.dmg}</td><td class="sayc">${sayBtn(w.word)}</td></tr>`).join('')}</tbody></table>`;
+    `<tr><td>${esc(w.word)}</td><td>${esc(w.th || '–')}</td><td class="num">${w.dmg}</td><td class="sayc">${sayBtn(w.word)}</td></tr>`).join('')}</tbody></table>`;
 }
 /* ชนะ: "You Win!" เด้งขึ้นกลางจอแล้วหายไป พร้อมกระดาษสีโปรย */
 function celebrate() {

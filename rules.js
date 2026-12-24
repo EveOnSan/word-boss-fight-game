@@ -39,7 +39,9 @@ const CATEGORIES = {
   objects:  { en: 'Objects',  th: 'สิ่งของ' },
   subjects: { en: 'Subjects', th: 'วิชาเรียน' },
   sports:   { en: 'Sports',   th: 'กีฬา' },
-  jobs:     { en: 'Jobs',     th: 'อาชีพ' }
+  jobs:     { en: 'Jobs',     th: 'อาชีพ' },
+  computer: { en: 'Computer', th: 'คอมพิวเตอร์' },
+  free:     { en: 'Free Mode', th: 'คำอะไรก็ได้' }
 };
 
 const FAST_SEC = 6, LONG_LEN = 7;
@@ -56,7 +58,23 @@ for (const cat in WORD_DATA) {
   }
 }
 
+/* Free Mode: รวมคำทุกหมวด (มีคำแปล) + พจนานุกรมใน free-words.js (ไม่มีคำแปล) */
+for (const cat in DICT) if (cat !== 'free') for (const [k, w] of DICT[cat]) if (!DICT.free.has(k)) DICT.free.set(k, w);
+let FREE = null;
+function unpackFree(s) { FREE = new Set(); let p = ''; for (const m of s.matchAll(/([A-Z])([a-z]*)/g)) FREE.add(p = p.slice(0, m[1].charCodeAt(0) - 65) + m[2]); }
+const british = k => [k.replace('our', 'or'), k.replace(/is(e[drs]?|ing|ations?)$/, 'iz$1'), k.replace(/yse(d|s)?$/, 'yze$1'), k.replace(/tre(s?)$/, 'ter$1'), k.replace(/ll(ed|ing|ers?)$/, 'l$1')];
+function findFree(input) { // รับ word แบบพหูพจน์/ผันรูปได้ แต่นับซ้ำกับคำเดิม เช่น cat กับ cats
+  const d = DICT.free, k = norm(input), one = [k.replace(/ies$/, 'y'), k.replace(/s$/, ''), k.replace(/es$/, '')].filter(x => x !== k && x.length > 2);
+  if (!k) return null; if (d.has(k)) return d.get(k);
+  for (const x of one) if (d.has(x)) return d.get(x);
+  const al = norm(WORD_ALIAS[k] || ''); if (al.length - k.length <= 3 && d.has(al)) return d.get(al); // ชื่อย่อไม่ให้แรงเท่าชื่อเต็ม
+  if (!FREE || /[^a-z]/i.test(input.trim())) return null;
+  if (!FREE.has(k) && !british(k).some(x => x !== k && FREE.has(x))) return null;
+  return { key: !k.endsWith('ss') && one.find(x => FREE.has(x)) || k, word: k, th: '', len: k.length };
+}
+
 function findWord(cat, input) {
+  if (cat === 'free') return findFree(input);
   const d = DICT[cat], k = norm(input);
   if (!k) return null;
   const tries = [k, norm(WORD_ALIAS[k] || ''), k + 's'];
@@ -72,6 +90,7 @@ function isNear(cat, input) {
   const a = norm(input);
   if (a.length < 4) return false;
   for (const b of DICT[cat].keys()) if (oneOff(a, b)) return true;
+  if (cat === 'free' && FREE) for (const b of FREE) if (oneOff(a, b)) return true;
   return false;
 }
 function oneOff(a, b) {
@@ -105,4 +124,4 @@ function pickBossWord(cat, level, used, rnd = Math.random) {
   return [...DICT[cat].values()][0];
 }
 
-if (typeof module !== 'undefined') module.exports = { DICT, TIERS, CLASSES, LEVELS, BOSSES, CATEGORIES, findWord, isNear, COMBO, splitDamage, playerDamage, bossDamage, pickBossWord, basePower };
+if (typeof module !== 'undefined') module.exports = { DICT, TIERS, CLASSES, LEVELS, BOSSES, CATEGORIES, unpackFree, findWord, isNear, COMBO, splitDamage, playerDamage, bossDamage, pickBossWord, basePower };
