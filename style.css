@@ -2,7 +2,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
-body{font:500 16px/1.5 K2D,Mali,"Leelawadee UI",Thonburi,sans-serif;color:var(--ink);background:#fff;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+body{font:500 16px/1.5 Monda,Mali,"Leelawadee UI",Thonburi,sans-serif;color:var(--ink);background:#fff;-webkit-tap-highlight-color:transparent;overflow-x:clip}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #0a6fa8;outline-offset:3px}
 h1,h2,h3,p,dl,dd{margin:0}
@@ -48,7 +48,7 @@ h1{line-height:0;text-align:center}
 .face::before{left:-6px}.face::after{right:-6px}
 .hero img{height:min(clamp(170px,32vh,270px),49vw);max-width:none;margin:0 -50%} /* ภาพมีขอบโปร่งซ้ายขวา */
 @media(min-width:680px){.hero img{height:min(clamp(170px,36vh,300px),26vw)}}
-.hero b{font:700 clamp(20px,5vw,26px)/1.2 Mali,K2D,sans-serif;color:var(--t)}
+.hero b{font:700 clamp(20px,5vw,26px)/1.2 Mali,Monda,sans-serif;color:var(--t)}
 .hero .th{font-weight:700}
 .st{width:100%;line-height:1.3;font-size:15px;text-wrap:balance}
 .st+.st{border-top:3px solid var(--a);padding-top:9px}
@@ -69,7 +69,7 @@ h1{line-height:0;text-align:center}
 .timer.hurry span{color:#c81e1e}
 .scene{position:relative;width:100%;max-width:980px;margin:0 auto}
 .chips{position:absolute;inset:8px 12px auto;display:flex;gap:8px;z-index:3}
-.chip{background:#54473f;border-radius:999px;padding:0 14px;font-weight:700;font-size:14px;min-height:34px;display:inline-flex;align-items:center;position:relative}
+.chip{white-space:nowrap;background:#54473f;border-radius:999px;padding:0 14px;font-weight:700;font-size:14px;min-height:34px;display:inline-flex;align-items:center;position:relative}
 button.chip::after{content:"";position:absolute;inset:-5px 0}
 #mute{margin-left:auto}
 .actor{position:absolute;bottom:3%;display:flex;align-items:flex-end;justify-content:center}
@@ -87,7 +87,7 @@ button.chip::after{content:"";position:absolute;inset:-5px 0}
 #bossImg.dead{animation:dead 1s forwards}#heroImg.dead{animation:dead 1s forwards}
 .fly{position:absolute;z-index:4;display:flex;gap:2px;right:22%;bottom:34%;animation:fly .55s cubic-bezier(.5,0,.9,.6) forwards;white-space:nowrap}
 .fly b{background:var(--c);color:#2b1c10;border-radius:7px;padding:1px 6px;font-size:clamp(15px,3.6vw,26px);line-height:1.35;font-weight:800}
-.dmg{position:absolute;z-index:5;font:700 clamp(38px,9vw,66px)/1 Mali,K2D,sans-serif;color:#fff;-webkit-text-stroke:9px var(--c,#c81e1e);paint-order:stroke fill;animation:pop 1.2s forwards;text-align:center;white-space:nowrap}
+.dmg{position:absolute;z-index:5;font:700 clamp(38px,9vw,66px)/1 Mali,Monda,sans-serif;color:#fff;-webkit-text-stroke:9px var(--c,#c81e1e);paint-order:stroke fill;animation:pop 1.2s forwards;text-align:center;white-space:nowrap}
 .dmg small{display:block;font-size:.42em;-webkit-text-stroke-width:6px;margin-top:4px}
 .dmg.onBoss{left:34%;top:34%}.dmg.part{margin:var(--y) 0 0 var(--x);font-size:clamp(28px,6.2vw,46px);-webkit-text-stroke-width:7px;animation-duration:.6s}.dmg.onMe{left:80%;top:52%}
 .bubble{position:absolute;z-index:6;left:50%;top:48px;transform:translateX(-50%);width:min(430px,calc(100% - 28px));background:#fff;color:#3b3b3b;border-radius:18px;padding:10px 16px 12px;text-align:center;box-shadow:0 6px #54473f;animation:grow .25s}
@@ -100,9 +100,9 @@ button.chip::after{content:"";position:absolute;inset:-5px 0}
 #word.empty{color:#707070;font-size:18px;font-weight:500}
 .wordbox.bad{animation:shake .35s;border-color:#ff5252}
 .wordbox.ok{border-color:#7bcf4e}
-.power{justify-self:center;width:min(520px,94%);display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.power span{border-radius:8px;background:#54473f;color:#fff;font-size:13px;line-height:22px;text-align:center;font-weight:700;white-space:nowrap}
-.power .on{background:var(--c);color:#2b1c10}
+.power{justify-self:center;width:min(520px,94%);display:flex;gap:4px}
+.power span{flex:1;border-radius:8px;background:#54473f;color:#fff;font-size:13px;line-height:22px;text-align:center;font-weight:700;white-space:nowrap}
+.power .on{flex:1.55;background:var(--c);color:#2b1c10}
 .msg{min-height:22px;line-height:22px;text-align:center;font-weight:700;font-size:15px}
 .kb{background:#fff;border-radius:20px;padding:8px 6px 10px;display:grid;gap:6px;color:#111}
 .kr{display:flex;gap:clamp(4px,1vw,8px);justify-content:center}
@@ -121,12 +121,12 @@ button.chip::after{content:"";position:absolute;inset:-5px 0}
   .panel{grid-column:2;grid-row:1/3;align-content:center;gap:4px}
   .kb button{height:clamp(32px,12.5vh,46px)}.wordbox{height:46px}.msg{min-height:20px;line-height:20px;font-size:14px}
   .timer{width:54px;height:54px}.timer span{width:42px;height:42px;font-size:20px}.hud{grid-template-columns:1fr 54px 1fr}
-  .row{font-size:13px}.chips{gap:5px;inset-inline:8px}.chip{padding:0 10px}.bubble{top:4px}
+  .row{font-size:13px;line-height:1.7}.chips{gap:4px;inset-inline:6px}.chip{padding:0 8px;font-size:12px}.bubble{top:4px}
   .ground{padding-block:8px 10px}.btn{min-height:46px;font-size:18px}.homebody{gap:8px}
   .logo{width:min(300px,62vh)}
   .bossA{left:4%;width:70%}.heroA{right:2%;width:32%}
 }
-@media(max-width:420px){.btn{min-width:0;font-size:19px;padding-inline:18px;flex:1 1 auto;max-width:260px}.dmg.onMe{left:78%}}
+@media(max-width:420px){.hp .row{line-height:1.7}.chips{gap:5px;inset-inline:8px}.chip{padding:0 10px;font-size:13px}.btn{min-width:0;font-size:19px;padding-inline:18px;flex:1 1 auto;max-width:260px}.dmg.onMe{left:78%}}
 
 /* หน้าเลือกหมวดและตัวละคร: การ์ดย่อตามความสูงจอ เห็นครบโดยไม่ต้องเลื่อน */
 @media(max-width:679px),(max-height:560px){
@@ -151,7 +151,7 @@ button.chip::after{content:"";position:absolute;inset:-5px 0}
 /* ---------- result ---------- */
 .outcome{font-size:24px;font-weight:800;text-align:center;color:#167a2c}.outcome.lose{color:#b01616}
 .scorerow{display:flex;flex-direction:column;align-items:center}
-.score{font:700 clamp(68px,17vw,116px)/1.1 Mali,K2D,sans-serif;color:#ffb200;-webkit-text-stroke:10px #ff8a12;paint-order:stroke fill;letter-spacing:.09em;text-indent:.09em}
+.score{font:700 clamp(68px,17vw,116px)/1.1 Mali,Monda,sans-serif;color:#ffb200;-webkit-text-stroke:10px #ff8a12;paint-order:stroke fill;letter-spacing:.09em;text-indent:.09em}
 .stars{display:flex;gap:8px}.stars svg{width:46px;height:46px}.stars svg:nth-child(2){transform:translateY(-8px)}
 .sheet{width:100%;max-width:760px;border:4px solid var(--line);border-radius:24px;background:#fff;padding:18px clamp(10px,3vw,28px) 22px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 4px;text-align:center;border-bottom:3px solid var(--line);padding:0 0 12px}
