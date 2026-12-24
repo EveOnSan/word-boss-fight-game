@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Word Boss Fight</title>
+<meta name="claude:search" content="เกมต่อสู้บอสด้วยคำศัพท์ภาษาอังกฤษแบบเล่นคนเดียว ผู้เล่นเลือกหมวดคำศัพท์ เลือกตัวละคร แล้วพิมพ์คำในหมวดเพื่อโจมตีบอสมังกรสี่ปีก คำยิ่งยาวยิ่งแรง จบเกมมีสรุปคะแนนและคำแปลไทย. English vocabulary typing battle game with cartoon heroes for Thai students.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=K2D:wght@500;700;800&family=Mali:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="home" class="screen light">
+  <div class="body homebody">
+    <h1><img class="logo" src="assets/logo.png" alt="Word Boss Fight"></h1>
+    <div class="levels"><div id="levels" role="group" aria-label="ระดับความยาก"></div></div>
+    <button class="btn pink" id="toCategory">START</button>
+  </div>
+</main>
+
+<main id="category" class="screen light" hidden>
+  <div class="body">
+    <h1><img class="title" src="assets/title-category.png" alt="Category"></h1>
+    <div id="cats" class="cards" role="radiogroup" aria-label="หมวดหมู่คำศัพท์"></div>
+  </div>
+  <footer class="ground"><button class="back" data-go="home" aria-label="ย้อนกลับ"></button><button class="btn pink" id="toClass" disabled>NEXT</button></footer>
+</main>
+
+<main id="class" class="screen light" hidden>
+  <div class="body">
+    <h1><img class="title" src="assets/title-class.png" alt="Class"></h1>
+    <div id="classes" class="cards heroes" role="radiogroup" aria-label="ตัวละคร"></div>
+  </div>
+  <footer class="ground"><button class="back" data-go="category" aria-label="ย้อนกลับ"></button><button class="btn pink" id="toFight" disabled>FIGHT!</button></footer>
+</main>
+
+<main id="fight" class="screen" hidden>
+  <div class="hud">
+    <div class="hp boss"><div class="row"><b>Boss</b><span id="bossHpT"></span></div><div class="bar"><i id="bossHp"></i></div></div>
+    <div class="timer" id="timer" role="timer"><span id="timeT"></span></div>
+    <div class="hp me"><div class="row"><span id="myHpT"></span><b id="myName"></b></div><div class="bar"><i id="myHp"></i></div></div>
+  </div>
+  <div class="scene" id="scene">
+    <div class="chips"><span class="chip" id="catChip"></span><button class="chip" id="mute" aria-pressed="false"></button><button class="chip" id="pause">หยุดพัก</button></div>
+    <div class="actor bossA"><img id="bossImg" src="assets/boss3d.webp" alt="บอสมังกรสี่ปีก"></div>
+    <div class="actor heroA"><img id="heroImg" alt=""></div>
+    <canvas id="rig" aria-hidden="true" hidden></canvas>
+    <div class="bubble" id="bubble" hidden></div>
+    <div id="fx" aria-hidden="true"></div>
+  </div>
+  <div class="panel">
+    <div class="wordbox" id="wordbox"><span id="word"></span></div>
+    <div class="power" id="power"></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="kb" id="kb"></div>
+  </div>
+</main>
+
+<main id="result" class="screen light" hidden>
+  <div class="body">
+    <h1><img class="title" src="assets/title-score.png" alt="Score"></h1>
+    <p class="outcome" id="outcome"></p>
+    <div class="scorerow"><div class="stars" id="stars"></div><div class="score" id="score"></div></div>
+    <div class="sheet">
+      <dl class="stats" id="stats"></dl>
+      <div id="myPart"><h2>คำศัพท์ที่คุณสร้าง</h2><div id="myWords"></div></div>
+      <div id="bossPart"><h2>คำศัพท์จากบอส</h2><div id="bossWords"></div></div>
+    </div>
+  </div>
+  <footer class="ground dark"><button class="btn yellow" id="again">เล่นอีกครั้ง</button><button class="btn pink" id="newCat">เลือกหมวดใหม่</button></footer>
+</main>
+
+<dialog id="rules" aria-labelledby="rulesT">
+  <h2 id="rulesT">เกณฑ์พลังโจมตี</h2>
+  <p>พลังโจมตี = จำนวนตัวอักษร × ตัวคูณ</p>
+  <div id="tierTable"></div>
+  <h3>กติกา</h3>
+  <ul>
+    <li>คำต้องอยู่ในหมวดที่เลือก และใช้ซ้ำไม่ได้</li>
+    <li>เว้นวรรคไม่นับเป็นตัวอักษร เช่น ice cream นับ 8 ตัว</li>
+    <li>ตอบผิดไม่เสียพลังชีวิต แต่เวลายังเดินต่อ</li>
+    <li>หมดเวลา บอสจะโจมตีด้วยคำศัพท์ยาก</li>
+    <li>จำคำของบอสไว้ พิมพ์สวนกลับได้</li>
+  </ul>
+  <button class="btn pink" data-close>เข้าใจแล้ว</button>
+</dialog>
+
+<dialog id="pauseDlg" aria-labelledby="pauseT">
+  <h2 id="pauseT">หยุดพัก</h2>
+  <div class="stack">
+    <button class="btn pink" data-close>เล่นต่อ</button>
+    <button class="btn plain" id="quit">ออกจากการต่อสู้</button>
+  </div>
+</dialog>
+
+<script src="words.js"></script>
+<script src="rules.js"></script>
+<script src="warrior-rig.js"></script>
+<script src="magician-rig.js"></script>
+<script src="assassin-rig.js"></script>
+<script src="archer-rig.js"></script>
+<script src="dragon-rig.js"></script>
+<script src="rig.js"></script>
+<script src="hero-motion.js"></script>
+<script src="mage-motion.js"></script>
+<script src="ninja-motion.js"></script>
+<script src="archer-motion.js"></script>
+<script src="dragon-motion.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

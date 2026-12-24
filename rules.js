@@ -1,0 +1,105 @@
+/* กติกาและตัวเลขสมดุลเกมทั้งหมดอยู่ในไฟล์นี้ */
+const TIERS = [ // พลังโจมตี = จำนวนตัวอักษร × ตัวคูณ
+  { min: 1,  max: 3,  mult: 3, hits: 1, name: 'Light',    th: 'เบา',     color: '#7fc8f8', ex: 'egg' },
+  { min: 4,  max: 5,  mult: 4, hits: 1, name: 'Good',     th: 'ดี',      color: '#7bcf4e', ex: 'bread' },
+  { min: 6,  max: 7,  mult: 5, hits: 2, name: 'Great',    th: 'แรง',     color: '#ffd21a', ex: 'cookie' },
+  { min: 8,  max: 9,  mult: 6, hits: 3, name: 'Super',    th: 'แรงมาก',  color: '#ff961f', ex: 'hamburger' },
+  { min: 10, max: 99, mult: 7, hits: 4, name: 'Ultimate', th: 'สุดยอด',  color: '#ff5f8f', ex: 'strawberry' }
+];
+
+/* คอมโบ: จำนวนครั้งที่ฟัน (hits) -> ลำดับท่า 1 ฟันลง, 2 เสยขึ้น, 3 กระโดดฟันปิด — ใช้กับตัวละครที่มี combo: true */
+const COMBO = { 1: [1], 2: [1, 2], 3: [1, 2, 3], 4: [1, 2, 1, 3] };
+/* แบ่งพลังโจมตีเป็นรายครั้ง รวมแล้วเท่าเดิมเสมอ ครั้งสุดท้ายแรงสุด */
+function splitDamage(dmg, hits) {
+  const one = Math.floor(dmg / (hits + 1)) || 1, a = Array(hits - 1).fill(one);
+  return [...a, dmg - one * (hits - 1)];
+}
+
+const CLASSES = {
+  magician:  { en: 'Magician',  th: 'นักเวท', hp: 100, stat: 'พลังโจมตี', boost: '+30%', when: 'เมื่อใช้คำ 7 ตัวอักษรขึ้นไป', tag: 'เวทคำยาว', rig: true, c: ['#c4e6ff', '#f6fbff', '#0a6fa8'] },
+  warrior:   { en: 'Warrior',   th: 'นักรบ',  hp: 110, stat: 'ดาเมจที่ได้รับ', boost: '−25%', when: 'ทุกครั้งที่บอสโจมตี', tag: 'เกราะเหล็ก', combo: true, rig: true, c: ['#feefc3', '#fffbee', '#6b2f08'] },
+  assassin:  { en: 'Assassin',  th: 'นักฆ่า', hp: 100, stat: 'พลังโจมตี', boost: '+40%', when: 'เมื่อตอบภายใน 6 วินาที', tag: 'โจมตีเร็ว', rig: true,  c: ['#d8b5e5', '#fcf5ff', '#6b3884'] },
+  archer:    { en: 'Archer',    th: 'นักธนู', hp: 120, stat: 'พลังโจมตี', boost: '+50%', when: 'เมื่อพลังชีวิตเหลือไม่เกินครึ่ง', tag: 'ฮึดสู้', rig: true,      c: ['#a9dc8a', '#f6fdf0', '#2f6b27'] }
+};
+
+const LEVELS = {
+  easy:   { th: 'ง่าย',  bossHp: 250, time: 30, bossMult: 0.3, bossMin: 6, bonus: 100 },
+  normal: { th: 'ปกติ', bossHp: 350, time: 22, bossMult: 0.4, bossMin: 8, bonus: 200 },
+  hard:   { th: 'ยาก',  bossHp: 500, time: 15, bossMult: 0.5, bossMin: 9, bonus: 300 }
+};
+
+const CATEGORIES = {
+  food:     { en: 'Food',     th: 'อาหาร' },
+  animals:  { en: 'Animals',  th: 'สัตว์' },
+  fruits:   { en: 'Fruits',   th: 'ผลไม้' },
+  places:   { en: 'Places',   th: 'สถานที่' },
+  objects:  { en: 'Objects',  th: 'สิ่งของ' },
+  subjects: { en: 'Subjects', th: 'วิชาเรียน' },
+  sports:   { en: 'Sports',   th: 'กีฬา' },
+  jobs:     { en: 'Jobs',     th: 'อาชีพ' }
+};
+
+const FAST_SEC = 6, LONG_LEN = 7;
+const norm = s => s.toLowerCase().replace(/[^a-z]/g, '');
+
+/* DICT[category] = Map(คำแบบไม่เว้นวรรค -> {key, word, th, len}) */
+const DICT = {};
+for (const cat in WORD_DATA) {
+  DICT[cat] = new Map();
+  for (const item of WORD_DATA[cat].split(',')) {
+    const [w, th] = item.split('=').map(s => (s || '').trim());
+    const key = norm(w);
+    if (key && !DICT[cat].has(key)) DICT[cat].set(key, { key, word: w, th, len: key.length });
+  }
+}
+
+function findWord(cat, input) {
+  const d = DICT[cat], k = norm(input);
+  if (!k) return null;
+  const tries = [k, norm(WORD_ALIAS[k] || ''), k + 's'];
+  if (k.endsWith('ies')) tries.push(k.slice(0, -3) + 'y');
+  if (k.endsWith('es')) tries.push(k.slice(0, -2));
+  if (k.endsWith('s')) tries.push(k.slice(0, -1));
+  for (const t of tries) if (d.has(t)) return d.get(t);
+  return null;
+}
+
+/* ผิดไปแค่ตัวเดียว (เกิน/ขาด/ผิด/สลับ) = "เกือบถูก" */
+function isNear(cat, input) {
+  const a = norm(input);
+  if (a.length < 4) return false;
+  for (const b of DICT[cat].keys()) if (oneOff(a, b)) return true;
+  return false;
+}
+function oneOff(a, b) {
+  if (Math.abs(a.length - b.length) > 1 || a === b) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  if (a.length === b.length)
+    return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+}
+
+const tierOf = len => TIERS.find(t => len >= t.min && len <= t.max);
+const basePower = len => len * tierOf(len).mult;
+
+function playerDamage(cls, len, sec, hpRatio) {
+  let m = 1;
+  if (cls === 'magician' && len >= LONG_LEN) m = 1.3;
+  if (cls === 'assassin' && sec <= FAST_SEC) m = 1.4;
+  if (cls === 'archer' && hpRatio <= 0.5) m = 1.5;
+  return { dmg: Math.round(basePower(len) * m), boosted: m > 1 };
+}
+const bossDamage = (cls, len, level) =>
+  Math.max(1, Math.round(basePower(len) * LEVELS[level].bossMult * (cls === 'warrior' ? 0.75 : 1)));
+
+function pickBossWord(cat, level, used, rnd = Math.random) {
+  const free = [...DICT[cat].values()].filter(w => !used.has(w.key));
+  for (const min of [LEVELS[level].bossMin, 6, 1]) {
+    const c = free.filter(w => w.len >= min);
+    if (c.length) return c[Math.floor(rnd() * c.length)];
+  }
+  return [...DICT[cat].values()][0];
+}
+
+if (typeof module !== 'undefined') module.exports = { DICT, TIERS, CLASSES, LEVELS, CATEGORIES, findWord, isNear, COMBO, splitDamage, playerDamage, bossDamage, pickBossWord, basePower };
