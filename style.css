@@ -2,7 +2,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
-body{font:500 16px/1.5 K2D,"Leelawadee UI",Thonburi,sans-serif;color:var(--ink);background:#fff;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+body{font:500 16px/1.5 K2D,Mali,"Leelawadee UI",Thonburi,sans-serif;color:var(--ink);background:#fff;-webkit-tap-highlight-color:transparent;overflow-x:clip}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #0a6fa8;outline-offset:3px}
 h1,h2,h3,p,dl,dd{margin:0}
@@ -11,8 +11,8 @@ h1{line-height:0;text-align:center}
 .screen{overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .light{background:linear-gradient(#f4f4f4 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,#f4f4f4 1px,#fff 1px) 0 0/44px 44px}
 .body{flex:1;width:100%;max-width:1080px;margin:auto;padding:20px 16px 28px;display:flex;flex-direction:column;align-items:center;gap:14px}
-.logo{width:min(560px,88vw,78vh);height:auto;mix-blend-mode:multiply}
-.title{height:clamp(66px,13vh,112px);max-width:86vw;object-fit:contain;mix-blend-mode:multiply}
+.logo{width:min(560px,88vw,78vh);height:auto}
+.title{height:clamp(66px,13vh,112px);max-width:86vw;object-fit:contain}
 .ground{position:sticky;bottom:0;z-index:5;background:var(--sky);padding:14px 16px calc(18px + env(safe-area-inset-bottom));display:flex;gap:14px;justify-content:center;align-items:center}
 .ground.dark{background:var(--brown)}
 

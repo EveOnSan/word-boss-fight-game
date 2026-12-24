@@ -6,14 +6,16 @@
 <meta name="claude:search" content="เกมต่อสู้บอสด้วยคำศัพท์ภาษาอังกฤษแบบเล่นคนเดียว ผู้เล่นเลือกหมวดคำศัพท์ เลือกตัวละคร แล้วพิมพ์คำในหมวดเพื่อโจมตีบอสมังกรสี่ปีก คำยิ่งยาวยิ่งแรง จบเกมมีสรุปคะแนนและคำแปลไทย. English vocabulary typing battle game with cartoon heroes for Thai students.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=K2D:wght@500;700;800&family=Mali:wght@700&display=swap">
+<!-- K2D โหลดเฉพาะตัวอังกฤษและตัวเลข ตัวไทยจึงใช้ Mali -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=K2D:wght@500;700;800&amp;display=swap&amp;text=%20!%22%23%24%25%26%27()*%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~%E2%80%93%C3%97%E2%80%A6%C2%B7">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&amp;display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <main id="home" class="screen light">
   <div class="body homebody">
-    <h1><img class="logo" src="assets/logo.png" alt="Word Boss Fight"></h1>
+    <h1><img class="logo" src="assets/logo.webp" alt="Word Boss Fight"></h1>
     <div class="levels"><div id="levels" role="group" aria-label="ระดับความยาก"></div></div>
     <button class="btn pink" id="toCategory">START</button>
   </div>
@@ -21,7 +23,7 @@
 
 <main id="category" class="screen light" hidden>
   <div class="body">
-    <h1><img class="title" src="assets/title-category.png" alt="Category"></h1>
+    <h1><img class="title" src="assets/title-category.webp" alt="Category"></h1>
     <div id="cats" class="cards" role="radiogroup" aria-label="หมวดหมู่คำศัพท์"></div>
   </div>
   <footer class="ground"><button class="back" data-go="home" aria-label="ย้อนกลับ"></button><button class="btn pink" id="toClass" disabled>NEXT</button></footer>
@@ -29,7 +31,7 @@
 
 <main id="class" class="screen light" hidden>
   <div class="body">
-    <h1><img class="title" src="assets/title-class.png" alt="Class"></h1>
+    <h1><img class="title" src="assets/title-class.webp" alt="Class"></h1>
     <div id="classes" class="cards heroes" role="radiogroup" aria-label="ตัวละคร"></div>
   </div>
   <footer class="ground"><button class="back" data-go="category" aria-label="ย้อนกลับ"></button><button class="btn pink" id="toFight" disabled>FIGHT!</button></footer>
@@ -59,7 +61,7 @@
 
 <main id="result" class="screen light" hidden>
   <div class="body">
-    <h1><img class="title" src="assets/title-score.png" alt="Score"></h1>
+    <h1><img class="title" src="assets/title-score.webp" alt="Score"></h1>
     <p class="outcome" id="outcome"></p>
     <div class="scorerow"><div class="stars" id="stars"></div><div class="score" id="score"></div></div>
     <div class="sheet">
