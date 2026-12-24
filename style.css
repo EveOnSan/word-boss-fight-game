@@ -27,7 +27,7 @@ h1{line-height:0;text-align:center}
 
 .homebody{justify-content:center;gap:22px}
 .levels{width:min(440px,100%)}
-#toCategory{flex:none;width:min(440px,100%);max-width:none}
+#toCategory{flex:none;min-width:150px}
 .levels div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .levels button{min-height:50px;border-radius:14px;border:3px solid var(--line);background:#fff;font-weight:700;font-size:18px;color:var(--blue)}
 .levels button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -127,6 +127,26 @@ button.chip::after{content:"";position:absolute;inset:-5px 0}
   .bossA{left:4%;width:70%}.heroA{right:2%;width:32%}
 }
 @media(max-width:420px){.btn{min-width:0;font-size:19px;padding-inline:18px;flex:1 1 auto;max-width:260px}.dmg.onMe{left:78%}}
+
+/* หน้าเลือกหมวดและตัวละคร: การ์ดย่อตามความสูงจอ เห็นครบโดยไม่ต้องเลื่อน */
+@media(max-width:679px),(max-height:560px){
+  :is(#category,#class) .body{padding:10px 14px 16px;gap:10px;justify-content:center}
+  :is(#category,#class) .title{height:clamp(40px,9vh,84px)}
+  :is(#category,#class) .ground{padding-block:10px calc(13px + env(safe-area-inset-bottom))}
+  .cards{flex:1;grid-auto-rows:minmax(0,1fr);gap:15px 12px;max-height:700px}
+  .cat{padding:7px 6px 5px;gap:2px;border-radius:16px;box-shadow:0 5px #7ccdf9;line-height:1.3;min-height:0}.cat[aria-checked=true]{box-shadow:0 5px #ff5f91;transform:translateY(-2px)}
+  .cat img{flex:1 1 32px;height:32px;min-height:0;max-height:116px}.cat b{font-size:clamp(17px,2.9vh,22px)}.cat span{font-size:clamp(13px,2.1vh,16px)}
+  .hero img{flex:1 1 80px;height:80px;min-height:0;width:200%;object-fit:contain}
+  .face{padding:5px 6px;border-width:7px;gap:0;min-height:0}.face.rear{gap:5px}
+  .st{font-size:clamp(12px,2vh,15px)}.st+.st{padding-top:5px}.st strong{font-size:clamp(22px,4.4vh,38px)}
+}
+@media(max-width:679px) and (max-height:600px),(max-height:400px){
+  :is(#category,#class) .body{padding:6px 12px 12px;gap:6px}:is(#category,#class) .title{height:36px}
+  :is(#category,#class) .ground{padding-block:7px calc(10px + env(safe-area-inset-bottom))}:is(#category,#class) .btn{min-height:44px}:is(#category,#class) .back{width:44px;height:44px}
+  .cards{gap:10px}.cat{padding:4px 6px 3px;gap:0;line-height:1.2}.cat img{flex-basis:24px;height:24px}.hero img{flex-basis:60px;height:60px}.face.rear{gap:3px}
+}
+
+@media(orientation:landscape) and (max-height:560px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* ---------- result ---------- */
 .outcome{font-size:24px;font-weight:800;text-align:center;color:#167a2c}.outcome.lose{color:#b01616}
