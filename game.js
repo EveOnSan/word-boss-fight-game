@@ -42,7 +42,7 @@ function say(w) {
 
 /* ---------- หน้าจอ ---------- */
 const SCREENS = ['home', 'category', 'class', 'fight', 'result'];
-function show(id) { for (const s of SCREENS) $(s).hidden = s !== id; window.scrollTo(0, 0); }
+function show(id) { $('winFx').hidden = true; $('winFx').innerHTML = ''; for (const s of SCREENS) $(s).hidden = s !== id; window.scrollTo(0, 0); }
 
 $('levels').innerHTML = Object.entries(LEVELS).map(([k, l]) => `<button type="button" data-l="${k}">${l.th}</button>`).join('');
 function drawLevel() {
@@ -130,30 +130,31 @@ function press(c) {
 }
 
 /* ---------- ตัวละคร 3 มิติที่ขยับได้ (บอส + ฮีโร่ที่มี rig: true) ---------- */
-const MOTION = { warrior: HeroMotion, magician: MageMotion, assassin: NinjaMotion, archer: ArcherMotion }, heroRigs = {};
+const MOTION = { warrior: HeroMotion, magician: MageMotion, assassin: NinjaMotion, archer: ArcherMotion }, heroRigs = {}, BOSS_MOTION = { skeleton: SkeletonMotion, dragon: DragonMotion, cerberus: CerberusMotion }, bossRigs = {};
 let scene3d, heroRig, bossRig; // scene3d: undefined = ยังไม่ลอง, null = ใช้ไม่ได้ ให้ใช้ภาพนิ่งแทน
 // วัดตำแหน่งจากภาพนิ่งที่ซ่อนอยู่ ขนาดจึงเข้ากับทุกจอ
 function spot(id, tall, wide = 0) { const im = $(id), A = im.parentElement, unit = Math.min(im.offsetHeight / tall, wide ? A.offsetWidth / wide : 1e9); return { unit, home: A.offsetLeft + A.offsetWidth / 2, ground: $('scene').clientHeight - A.offsetTop - A.offsetHeight + unit * .22 }; }
 const HERO_SCALE = .57; // ขนาดฮีโร่เทียบกับมังกร คงที่ทุกขนาดจอ
 const bossBase = () => spot('bossImg', 3.95, 4.95), heroBase = () => { const h = spot('heroImg', 4.42), unit = Math.min(h.unit, bossBase().unit * HERO_SCALE); return { ...h, unit, ground: h.ground + (unit - h.unit) * .22 }; };
-const heroSpot = () => { const h = heroBase(), b = bossBase(); return { ...h, target: b.home + b.unit * .25, aim: b.ground - h.ground + b.unit * 1.65, near: Math.min(h.home - h.unit * .5, b.home + b.unit * 1.15 + h.unit * 1.9) }; };
-const bossSpot = () => { const b = bossBase(), h = heroBase(); return { ...b, target: h.home, aim: h.ground - b.ground + h.unit * 1.45 }; };
+let bossSize = 1; const bossNow = () => { const b = bossBase(), unit = b.unit * bossSize; return { ...b, unit, ground: b.ground + (unit - b.unit) * .22 }; }; // บอสตัวเล็กเท่าผู้เล่นได้ โดยขนาดฮีโร่ไม่เปลี่ยน
+const heroSpot = () => { const h = heroBase(), b = bossNow(); return { ...h, target: b.home + b.unit * .25, aim: b.ground - h.ground + b.unit * 1.65, near: Math.min(h.home - h.unit * .5, b.home + b.unit * 1.15 + h.unit * 1.9) }; };
+const bossSpot = () => { const b = bossNow(), h = heroBase(); return { ...b, target: h.home, aim: h.ground - b.ground + h.unit * 1.45 }; };
 function setLive(hero) {
   if (scene3d === undefined) {
     scene3d = matchMedia('(prefers-reduced-motion:reduce)').matches ? null : Rig.stage($('rig'), () => ({ w: $('scene').clientWidth, h: $('scene').clientHeight }));
-    if (scene3d) { bossRig = scene3d.actor(DragonMotion, bossSpot); if (!bossRig) scene3d = null; else bossRig.top = true; }
   }
-  const on = !!scene3d; if (on && hero) { heroRig = heroRigs[G.cls] ??= scene3d.actor(MOTION[G.cls], heroSpot); if (heroRig) heroRig.top = !!MOTION[G.cls].top; }
-  G.bossLive = on; G.live = on && hero && !!heroRig; $('rig').hidden = !on; $('scene').classList.toggle('liveboss', on); $('scene').classList.toggle('live', G.live);
-  if (on) { for (const k in heroRigs) if (heroRigs[k]) heroRigs[k].visible = G.live && k === G.cls; scene3d.start(); }
+  const bk = G.L.boss; bossSize = G.boss.size || 1; $('scene').classList.toggle('smallboss', bossSize < 1); if (scene3d) { bossRig = bossRigs[bk] ??= BOSS_MOTION[bk] && scene3d.actor(BOSS_MOTION[bk], bossSpot); if (bossRig) bossRig.top = true; }
+  const on = !!scene3d && !!bossRig; if (on && hero) { heroRig = heroRigs[G.cls] ??= scene3d.actor(MOTION[G.cls], heroSpot); if (heroRig) heroRig.top = !!MOTION[G.cls].top; }
+  $('bossImg').style.height = on ? '' : bossSize * 100 + '%'; G.bossLive = on; G.live = on && hero && !!heroRig; $('rig').hidden = !on; $('scene').classList.toggle('liveboss', on); $('scene').classList.toggle('live', G.live);
+  if (on) { for (const k in heroRigs) if (heroRigs[k]) heroRigs[k].visible = G.live && k === G.cls; for (const k in bossRigs) if (bossRigs[k]) bossRigs[k].visible = k === bk; scene3d.start(); }
 }
 
 /* ---------- การต่อสู้ ---------- */
 function startFight() {
   const L = LEVELS[pick.level], C = CLASSES[pick.cls];
-  G = { cat: pick.cat, cls: pick.cls, level: pick.level, L, C, bossHp: L.bossHp, hp: C.hp, left: L.time, input: '', phase: 'play',
+  G = { cat: pick.cat, cls: pick.cls, level: pick.level, L, C, boss: BOSSES[L.boss], bossHp: L.bossHp, hp: C.hp, left: L.time, input: '', phase: 'play',
     words: [], used: new Set(), bossWords: [], bossUsed: new Set(), wrong: 0, elapsed: 0 };
-  $('heroImg').src = HERO(G.cls); for (const n of C.combo ? [1, 2, 3] : [1]) new Image().src = HERO(G.cls, n); $('heroImg').alt = C.th; $('heroImg').className = $('bossImg').className = ''; $('bossImg').src = HERO('boss'); new Image().src = HERO('boss', true);
+  $('heroImg').src = HERO(G.cls); for (const n of C.combo ? [1, 2, 3] : [1]) new Image().src = HERO(G.cls, n); $('heroImg').alt = C.th; $('heroImg').className = $('bossImg').className = ''; $('bossImg').src = HERO(G.boss.img); $('bossImg').alt = G.boss.th; new Image().src = HERO(G.boss.img, true);
   $('myName').textContent = C.th; $('catChip').textContent = `${CATEGORIES[G.cat].en} · ${CATEGORIES[G.cat].th}`;
   $('wordbox').className = 'wordbox'; $('fx').innerHTML = ''; $('bubble').hidden = true; $('fight').classList.remove('busy');
   document.activeElement?.blur();
@@ -232,13 +233,13 @@ async function bossTurn() {
   g.bossUsed.add(w.key); g.bossWords.push({ ...w, dmg }); g.input = ''; drawInput(); setPhase('anim');
   $('msg').textContent = 'หมดเวลา!';
   $('bubble').innerHTML = `<strong>${esc(w.word)}</strong><div>${esc(w.th)}</div>`; $('bubble').hidden = false;
-  anim($('bossImg'), 'atk'); $('bossImg').src = HERO('boss', true); if (!muted) say(w.word);
+  anim($('bossImg'), 'atk'); $('bossImg').src = HERO(G.boss.img, true); if (!muted) say(w.word);
   await wait(500); if (G !== g) return;
   g.hp = Math.max(0, g.hp - dmg); drawHp(); anim($('heroImg'), 'hit'); SFX.boss();
   $('fight').classList.add('shakeit'); setTimeout(() => $('fight').classList.remove('shakeit'), 420);
   fx(`<div class="dmg onMe">-${dmg}</div>`, 1200);
   await wait(700); if (G !== g) return;
-  $('bossImg').src = HERO('boss');
+  $('bossImg').src = HERO(G.boss.img);
   await wait(1600); if (G !== g) return;
   $('bubble').hidden = true;
   if (!g.hp) return finish(false);
@@ -248,7 +249,7 @@ async function bossTurn() {
 async function finish(win) {
   const g = G; setPhase('over'); if (g.live) heroRig.play(win ? 'win' : 'dead'); if (g.bossLive) bossRig.play(win ? 'dead' : 'win'); $(win ? 'bossImg' : 'heroImg').className = 'dead'; win ? SFX.win() : SFX.lose();
   await wait(1100); if (G !== g) return;
-  drawResult(g, win); G = null; show('result');
+  drawResult(g, win); G = null; show('result'); if (win) celebrate();
 }
 
 /* ---------- สรุปผล ---------- */
@@ -258,12 +259,18 @@ function wordTable(list, cls) {
   return `<table class="${cls}"><thead><tr><th>คำศัพท์</th><th>คำแปล</th><th class="num">พลัง</th><th></th></tr></thead><tbody>${list.map(w =>
     `<tr><td>${esc(w.word)}</td><td>${esc(w.th)}</td><td class="num">${w.dmg}</td><td class="sayc">${sayBtn(w.word)}</td></tr>`).join('')}</tbody></table>`;
 }
+/* ชนะ: "You Win!" เด้งขึ้นกลางจอแล้วหายไป พร้อมกระดาษสีโปรย */
+function celebrate() {
+  const box = $('winFx'), r = (a, b) => a + Math.random() * (b - a), COL = ['#ff5f91', '#ffd317', '#00b4ff', '#7bcf4e', '#9b59d0', '#ff961f'];
+  const bits = matchMedia('(prefers-reduced-motion:reduce)').matches ? '' : Array.from({ length: 110 }, (_, i) => { const w = r(7, 13); return `<i style="left:${r(-2, 100).toFixed(1)}%;width:${w.toFixed(1)}px;height:${(w * r(.5, 1.7)).toFixed(1)}px;background:${COL[i % 6]};border-radius:${i % 4 ? 2 : 50}${i % 4 ? 'px' : '%'};--x:${r(-90, 90).toFixed(0)}px;--r:${r(-900, 900).toFixed(0)}deg;animation-duration:${r(2, 3.6).toFixed(2)}s;animation-delay:${r(0, .9).toFixed(2)}s"></i>`; }).join('');
+  box.innerHTML = bits + '<b>You Win!</b>'; box.hidden = false; const mine = box.lastChild; setTimeout(() => { if (box.lastChild === mine) { box.hidden = true; box.innerHTML = ''; } }, 4700);
+}
 function drawResult(g, win) {
   const dmg = g.words.reduce((a, w) => a + w.dmg, 0), hp = win ? g.hp : 0, bonus = win ? g.L.bonus : 0, total = dmg + hp + bonus;
   const r = g.hp / g.C.hp, stars = win ? r >= .7 ? 3 : r >= .35 ? 2 : 1 : 0;
   const key = `best-${g.cat}-${g.level}`, best = +store.get(key) || 0, record = total > best;
   if (record) store.set(key, total);
-  $('outcome').textContent = win ? 'ชนะ!' + (record ? ' · สถิติใหม่' : '') : 'แพ้';
+  $('outcome').textContent = win ? record ? 'สถิติใหม่' : '' : 'แพ้'; $('outcome').hidden = win && !record;
   $('outcome').className = 'outcome' + (win ? '' : ' lose');
   $('score').textContent = total.toLocaleString('en-US');
   $('stars').innerHTML = [1, 2, 3].map(i => STAR(i <= stars)).join(''); $('stars').setAttribute('role', 'img'); $('stars').setAttribute('aria-label', `${stars} จาก 3 ดาว`);

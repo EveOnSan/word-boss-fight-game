@@ -23,10 +23,13 @@ const CLASSES = {
 };
 
 const LEVELS = {
-  easy:   { th: 'ง่าย',  bossHp: 250, time: 30, bossMult: 0.3, bossMin: 6, bonus: 100 },
-  normal: { th: 'ปกติ', bossHp: 350, time: 22, bossMult: 0.4, bossMin: 8, bonus: 200 },
-  hard:   { th: 'ยาก',  bossHp: 500, time: 15, bossMult: 0.5, bossMin: 9, bonus: 300 }
+  easy:   { th: 'ง่าย',  bossHp: 250, time: 30, bossMult: 0.3, bossMin: 6, bonus: 100, boss: 'skeleton' },
+  normal: { th: 'ปกติ', bossHp: 350, time: 22, bossMult: 0.4, bossMin: 8, bonus: 200, boss: 'dragon' },
+  hard:   { th: 'ยาก',  bossHp: 500, time: 15, bossMult: 0.5, bossMin: 9, bonus: 300, boss: 'cerberus' }
 };
+
+/* บอสประจำด่าน: img = ชื่อภาพนิ่งใน assets/, size = ขนาดเทียบกับมังกร (.6 = เท่าผู้เล่น) */
+const BOSSES = { skeleton: { th: 'บอสนักรบโครงกระดูก', img: 'skeleton', size: .6 }, dragon: { th: 'บอสมังกรสี่ปีก', img: 'boss' }, cerberus: { th: 'บอสหมาสามหัว', img: 'cerberus' } };
 
 const CATEGORIES = {
   food:     { en: 'Food',     th: 'อาหาร' },
@@ -102,4 +105,4 @@ function pickBossWord(cat, level, used, rnd = Math.random) {
   return [...DICT[cat].values()][0];
 }
 
-if (typeof module !== 'undefined') module.exports = { DICT, TIERS, CLASSES, LEVELS, CATEGORIES, findWord, isNear, COMBO, splitDamage, playerDamage, bossDamage, pickBossWord, basePower };
+if (typeof module !== 'undefined') module.exports = { DICT, TIERS, CLASSES, LEVELS, BOSSES, CATEGORIES, findWord, isNear, COMBO, splitDamage, playerDamage, bossDamage, pickBossWord, basePower };

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Word Boss Fight</title>
-<meta name="claude:search" content="เกมต่อสู้บอสด้วยคำศัพท์ภาษาอังกฤษแบบเล่นคนเดียว ผู้เล่นเลือกหมวดคำศัพท์ เลือกตัวละคร แล้วพิมพ์คำในหมวดเพื่อโจมตีบอสมังกรสี่ปีก คำยิ่งยาวยิ่งแรง จบเกมมีสรุปคะแนนและคำแปลไทย. English vocabulary typing battle game with cartoon heroes for Thai students.">
+<meta name="claude:search" content="เกมต่อสู้บอสด้วยคำศัพท์ภาษาอังกฤษแบบเล่นคนเดียว ผู้เล่นเลือกหมวดคำศัพท์ เลือกตัวละคร แล้วพิมพ์คำในหมวดเพื่อโจมตีบอสนักรบโครงกระดูก มังกรสี่ปีก หรือหมาสามหัว คำยิ่งยาวยิ่งแรง จบเกมมีสรุปคะแนนและคำแปลไทย. English vocabulary typing battle game with cartoon heroes for Thai students.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <!-- Monda โหลดเฉพาะตัวอังกฤษและตัวเลข ตัวไทยจึงใช้ Mali -->
@@ -73,6 +73,8 @@
   <footer class="ground dark"><button class="btn yellow" id="again">เล่นอีกครั้ง</button><button class="btn pink" id="newCat">เลือกหมวดใหม่</button></footer>
 </main>
 
+<div id="winFx" role="status" hidden></div>
+
 <dialog id="rules" aria-labelledby="rulesT">
   <h2 id="rulesT">เกณฑ์พลังโจมตี</h2>
   <p>พลังโจมตี = จำนวนตัวอักษร × ตัวคูณ</p>
@@ -102,13 +104,17 @@
 <script src="magician-rig.js"></script>
 <script src="assassin-rig.js"></script>
 <script src="archer-rig.js"></script>
+<script src="skeleton-rig.js"></script>
 <script src="dragon-rig.js"></script>
+<script src="cerberus-rig.js"></script>
 <script src="rig.js"></script>
 <script src="hero-motion.js"></script>
 <script src="mage-motion.js"></script>
 <script src="ninja-motion.js"></script>
 <script src="archer-motion.js"></script>
+<script src="skeleton-motion.js"></script>
 <script src="dragon-motion.js"></script>
+<script src="cerberus-motion.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
