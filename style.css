@@ -24,6 +24,7 @@ h1{line-height:0;text-align:center}
 .btn:disabled{background:#e4e4e4;color:#767676;box-shadow:0 5px #cfcfcf;cursor:not-allowed}
 .back{width:54px;height:54px;border-radius:50%;background:#fff;box-shadow:0 4px #b7dbe6;display:grid;place-items:center;flex:none}
 .back::before{content:"";width:14px;height:14px;border:solid #6d8d98;border-width:0 0 5px 5px;border-radius:3px;transform:translateX(3px) rotate(45deg)}
+.ground:has(.back){padding-inline:84px}.ground .back{position:absolute;left:16px}
 
 .homebody{justify-content:center;gap:22px}
 .levels{width:min(440px,100%)}
