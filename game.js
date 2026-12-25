@@ -204,6 +204,8 @@ async function submit() {
   if (!text) return reject('พิมพ์คำก่อนกด ENTER');
   const w = findWord(G.cat, text);
   if (!w) { G.wrong++; reject(isNear(G.cat, text) ? 'เกือบถูกแล้ว! ลองเช็กตัวสะกดอีกที' : `ไม่พบ “${text}” ใน${G.cat === 'free' ? 'พจนานุกรม' : 'หมวด' + CATEGORIES[G.cat].th}`); G.input = isNear(G.cat, text) ? text : ''; drawInput(); return; }
+  const fix = spacingFix(text, w);
+  if (fix) return reject(`เว้นวรรคผิด ต้องพิมพ์ “${fix}” ให้ถูกก่อน`);
   if (G.used.has(w.key)) { reject(`ใช้คำว่า “${w.word}” ไปแล้ว`); G.input = ''; drawInput(); return; }
   const g = G, t = tierOf(w.len), { dmg, boosted } = playerDamage(g.cls, w.len, g.L.time - g.left, g.hp / g.C.hp);
   g.used.add(w.key); g.words.push({ ...w, dmg, tier: t.name }); g.input = '';

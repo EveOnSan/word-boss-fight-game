@@ -68,7 +68,7 @@ function findFree(input) { // รับ word แบบพหูพจน์/ผ�
   if (!k) return null; if (d.has(k)) return d.get(k);
   for (const x of one) if (d.has(x)) return d.get(x);
   const al = norm(WORD_ALIAS[k] || ''); if (al.length - k.length <= 3 && d.has(al)) return d.get(al); // ชื่อย่อไม่ให้แรงเท่าชื่อเต็ม
-  if (!FREE || /[^a-z]/i.test(input.trim())) return null;
+  if (!FREE || /[^a-z\s-]/i.test(input.trim())) return null;
   if (!FREE.has(k) && !british(k).some(x => x !== k && FREE.has(x))) return null;
   return { key: !k.endsWith('ss') && one.find(x => FREE.has(x)) || k, word: k, th: '', len: k.length };
 }
@@ -83,6 +83,16 @@ function findWord(cat, input) {
   if (k.endsWith('s')) tries.push(k.slice(0, -1));
   for (const t of tries) if (d.has(t)) return d.get(t);
   return null;
+}
+
+/* เว้นวรรคต้องตรงกับคำในคลัง คืนคำที่เขียนถูกเมื่อเว้นผิด ถ้าถูกแล้วคืน null (ตรงขีด - จะเว้นหรือไม่ก็ได้) */
+function spacingFix(input, w) {
+  const k = norm(input), b = w.key;
+  const same = [k, k + 's', k + 'es', k.replace(/ies$/, 'y'), k.replace(/es$/, ''), k.replace(/s$/, '')].includes(b) || k === b.replace(/y$/, 'ies');
+  if (!same) return null; // ชื่อย่อหรือตัวสะกดอื่น เช่น mice, tv
+  const gaps = (s, re) => { const out = []; let n = 0; for (const c of s.toLowerCase()) if (/[a-z]/.test(c)) n++; else if (re.test(c)) out.push(n); return out; };
+  const typed = gaps(input.trim(), /\s/), need = gaps(w.word, /\s/), free = gaps(w.word, /-/);
+  return need.every(i => typed.includes(i)) && typed.every(i => need.includes(i) || free.includes(i)) ? null : w.word;
 }
 
 /* ผิดไปแค่ตัวเดียว (เกิน/ขาด/ผิด/สลับ) = "เกือบถูก" */
@@ -124,4 +134,4 @@ function pickBossWord(cat, level, used, rnd = Math.random) {
   return [...DICT[cat].values()][0];
 }
 
-if (typeof module !== 'undefined') module.exports = { DICT, TIERS, CLASSES, LEVELS, BOSSES, CATEGORIES, unpackFree, findWord, isNear, COMBO, splitDamage, playerDamage, bossDamage, pickBossWord, basePower };
+if (typeof module !== 'undefined') module.exports = { DICT, TIERS, CLASSES, LEVELS, BOSSES, CATEGORIES, unpackFree, findWord, spacingFix, isNear, COMBO, splitDamage, playerDamage, bossDamage, pickBossWord, basePower };

@@ -200,7 +200,7 @@ dialog td{padding:7px 8px}dialog th{padding:0 8px}dialog th,.tier,dialog td:nth-
 
 /* ---------- ฉลองชนะ ---------- */
 #winFx{position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none;display:grid;place-items:center}#winFx[hidden]{display:none}
-#winFx b{font:700 clamp(58px,17vw,150px)/1.1 Mali,Monda,sans-serif;color:#ffd317;-webkit-text-stroke:clamp(12px,3.2vw,26px) #e2611c;paint-order:stroke fill;white-space:nowrap;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 7px 0 #8a3208);animation:youwin 2.4s both}
+#winFx b{font:700 clamp(58px,17vw,150px)/1.1 Mali,Monda,sans-serif;color:#4cd137;-webkit-text-stroke:clamp(12px,3.2vw,26px) #1b7a2b;paint-order:stroke fill;white-space:nowrap;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 7px 0 #0b4a17);animation:youwin 2.4s both}
 #winFx i{position:absolute;top:-24px;animation:confetti linear both}
 @keyframes youwin{0%{transform:scale(0) rotate(-12deg);opacity:0}14%{transform:scale(1.18) rotate(3deg);opacity:1}22%{transform:scale(.95) rotate(-1deg)}30%,76%{transform:none;opacity:1}100%{transform:scale(1.25) translateY(-12%);opacity:0}}
 @keyframes confetti{0%{transform:none;opacity:1}85%{opacity:1}100%{transform:translate(var(--x),108vh) rotate(var(--r)) rotateX(var(--r));opacity:0}}
